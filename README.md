@@ -1,4 +1,6 @@
 # Art of War 2 - Global Liberation (Tag Team)
+<img width="2704" height="1806" alt="mod menu" src="https://github.com/user-attachments/assets/8f2a0367-a143-4b48-952c-2a56a1013657" />
+
 ## Fitur Tag Team Mod:
 - Confederation & Resistance (Ungu) vs. Confederation & Resistance (Hijau).
   - Pemain jadi Tim Ungu. Pemain bisa memakai Confederation & Resistance (Ungu).
