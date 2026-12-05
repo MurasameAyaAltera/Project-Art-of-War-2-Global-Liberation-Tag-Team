@@ -1,5 +1,5 @@
 # Art of War 2 - Global Liberation (Tag Team)
-<img width="2704" height="1806" alt="mod menu" src="https://github.com/user-attachments/assets/8f2a0367-a143-4b48-952c-2a56a1013657" />
+<img width="2704" height="2709" alt="mod menu" src="https://github.com/user-attachments/assets/64ac5518-c137-4402-9d6a-50bc9ee19730" />
 
 ## Fitur Tag Team Mod:
 - Confederation & Resistance (Ungu) vs. Confederation & Resistance (Hijau).
