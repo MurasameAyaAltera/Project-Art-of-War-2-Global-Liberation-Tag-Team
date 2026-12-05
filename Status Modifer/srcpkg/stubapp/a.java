@@ -1,0 +1,1 @@
+public final class a extends javax.microedition.lcdui.Canvas { e A; d z; byte fg; protected void paint(javax.microedition.lcdui.Graphics g){} }
