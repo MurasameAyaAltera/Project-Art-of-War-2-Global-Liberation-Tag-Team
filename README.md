@@ -7,7 +7,7 @@
   - Musuh jadi Tim Hijau. AI Musuh bisa memakai Confederation & Resistance (Ungu).
 - Random Map Generator.
   - Persentase acak pada terrain, objek, dan jumlah bangunan musuh bisa diatur sebelum mulai di pengaturan Random Map.
-- Status Modifer.
+- Status Modifier.
   - Damage: Menambahkan bonus Damage ke Unit (Maksimal Stat 127).
   - Defend: Menambahkan bonus Defend ke Unit (Maksimal Stat 127).
   - Speed: Menambahkan bonus Speed ke Unit (Maksimal Stat 9).
