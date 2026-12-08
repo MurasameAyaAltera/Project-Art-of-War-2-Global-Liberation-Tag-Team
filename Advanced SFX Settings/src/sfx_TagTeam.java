@@ -6,12 +6,13 @@ import javax.microedition.rms.RecordStore;
 /**
  * ADVANCED SFX (rekonstruksi dari sfx.class di AoW_2_GL_Tag_Team.jar).
  *
- * Baris menu 0..18 = volume tembakan per unit/bangunan, 19 = Destroy, 20 = Unit Death.
- * Indeks 21 = pilihan BGM (tidak ditampilkan di daftar; dipakai lewat mu()).
+ * Baris menu 0..18 = volume tembakan per unit/bangunan, 19 = Destroy, 20 = Unit Death,
+ * 21 = SFX Player (jumlah Player per suara, 1..4; dibaca k.a lewat pc()).
+ * Indeks 22 (= N) = pilihan BGM (tidak ditampilkan di daftar; dipakai lewat mu()).
  * Dipanggil dari: a.<clinit> (ld), a.paint (pt), a.keyPressed (ky), k.a (vol), e.a(B)V (op, sv).
  */
 public class sfx {
-    static final int N = 21;
+    static final int N = 22;
     static boolean open;
     static int sel;
     static int top;
@@ -23,7 +24,7 @@ public class sfx {
         "Rhino", "Porcupine", "Assault Ranger", "Heavy Assault", "Flamethrower",
         "TM-40 Fortress", "T-21 Hammer", "T-22 Zeus", "Missile Launcher",
         "Barracks / Lab", "HQ / Bunker", "Tower", "Battle Bunker", "Missile Turret",
-        "Destroy", "Unit Death", "Music"
+        "Destroy", "Unit Death", "SFX Player", "Music"
     };
     static final String[] LVL = { "OFF", "MIN", "MED", "MAX" };
     static final int[] COL = { 0xFF6B6B, 0xFFC857, 0xA6E86B, 0x6BE3FF };
@@ -45,6 +46,7 @@ public class sfx {
         int i;
         for (i = 0; i < N + 1; i++) lv[i] = 3;
         k.l = 3;
+        lv[21] = 4;
         RecordStore rs = null;
         try {
             rs = RecordStore.openRecordStore("aow2sfx", true);
@@ -53,11 +55,12 @@ public class sfx {
                 if (b != null && b.length >= 21 && b[0] == 1) {
                     k.l = b[1] & 3;
                     if (b.length >= 22) {
-                        lv[21] = b[21] & 15;                // BGM
+                        lv[N] = b[21] & 15;                 // BGM
                         lv[19] = 3 - ((b[21] >> 4) & 3);    // Destroy (disimpan terbalik: 0 = MAX)
                         lv[20] = 3 - ((b[21] >> 6) & 3);    // Unit Death
                     }
-                    a.aj = (byte) lv[21];
+                    if (b.length >= 23 && b[22] >= 1 && b[22] <= 4) lv[21] = b[22];   // SFX Player
+                    a.aj = (byte) lv[N];
                     for (i = 0; i < 19; i++) lv[i] = b[2 + i] & 3;
                 }
             }
@@ -69,19 +72,20 @@ public class sfx {
             } catch (Throwable t) {
             }
         }
-        if (lv[21] >= nb) lv[21] = 0;
-        a.aj = (byte) lv[21];
+        if (lv[N] >= nb) lv[N] = 0;
+        a.aj = (byte) lv[N];
     }
 
     /** simpan pengaturan */
     public static void sv() {
         RecordStore rs = null;
         try {
-            byte[] b = new byte[22];
+            byte[] b = new byte[23];
             b[0] = 1;
             b[1] = (byte) (k.l & 3);
             for (int i = 0; i < 19; i++) b[2 + i] = (byte) lv[i];
-            b[21] = (byte) ((lv[21] & 15) | ((3 - lv[19]) << 4) | ((3 - lv[20]) << 6));
+            b[21] = (byte) ((lv[N] & 15) | ((3 - lv[19]) << 4) | ((3 - lv[20]) << 6));
+            b[22] = (byte) lv[21];
             rs = RecordStore.openRecordStore("aow2sfx", true);
             if (rs.getNumRecords() > 0) rs.setRecord(1, b, 0, b.length);
             else rs.addRecord(b, 0, b.length);
@@ -103,6 +107,14 @@ public class sfx {
         return v * lv[s] / 3;
     }
 
+    /** jumlah Player per suara (1..4); dipanggil k.a sebagai pengganti angka 4 */
+    public static int pc() {
+        int p = lv[21];
+        if (p < 1) return 1;
+        if (p > 4) return 4;
+        return p;
+    }
+
     /** buka layar ADVANCED SFX */
     public static void op() {
         sel = 0;
@@ -118,6 +130,11 @@ public class sfx {
                 ((a) cv).x();
                 ((a) cv).w();
             }
+            sv();
+            return;
+        }
+        if (sel == 21) {
+            lv[21] = (lv[21] - 1 + d + 4) % 4 + 1;     // 1..4
             sv();
             return;
         }
@@ -204,6 +221,7 @@ public class sfx {
 
     public static String lvText(int n, int v) {
         if (n == N) return new StringBuffer().append("BGM").append(v + 1).toString();
+        if (n == 21) return new StringBuffer().append(v).toString();
         return LVL[v];
     }
 

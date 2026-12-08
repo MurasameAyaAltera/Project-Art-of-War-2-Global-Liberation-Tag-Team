@@ -159,6 +159,29 @@ def patch_all(files, order):
     files['e.class'] = c.to_bytes()
 
 
+# ------------------------------------------------------------------ SFX Player (jumlah Player per suara)
+def patch_players(files):
+    """k.a(a,I)V: modulus pemutar `(n[id]+1) % 4` (iconst_4 di offset 420) diganti sfx.pc()I (1..4).
+    Stride array (id*4) dan ukuran array (116) tetap, jadi aman. Dilewati jika sudah dipatch."""
+    c = cf.ClassFile(files['k.class'])
+    P = cf.Patcher(c, 'a', '(La;I)V'); x = P.at(420)
+    if x.op == 184:
+        print('k.class sudah dipatch (sfx.pc)'); return
+    if x.op != 7 or P.ins[P.ins.index(x) + 1].op != 112:
+        sys.exit('Pola bytecode tidak cocok: k.a@420 (iconst_4/irem)')
+    P.insert_before(x, [P.invokestatic('sfx', 'pc', '()I')])
+    P.remove(x, 1)
+    P.build(max_stack=5); P.validate(); files['k.class'] = c.to_bytes()
+
+    # e.zC(I)I: tampilan nomor BGM membaca sfx.lv[21]; BGM kini di indeks N = 22
+    c = cf.ClassFile(files['e.class'])
+    P = cf.Patcher(c, 'zC', '(I)I'); x = P.at(8)
+    if x.op == 16 and x.raw[1] == 21:
+        x.raw = bytearray([16, 22]); P.build(); P.validate(); files['e.class'] = c.to_bytes()
+    elif not (x.op == 16 and x.raw[1] == 22):
+        sys.exit('Pola bytecode tidak cocok: e.zC@8 (bipush 21)')
+
+
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -171,7 +194,7 @@ def main():
     if g.cmd == 'compile':
         open(g.o, 'wb').write(compile_java(g.java)); print('OK:', g.o)
     elif g.cmd == 'build':
-        files, order = read_jar(g.jar); put_sfx(files, order, compile_java(g.java)); write_jar(g.o, files, order); print('OK:', g.o)
+        files, order = read_jar(g.jar); patch_players(files); put_sfx(files, order, compile_java(g.java)); write_jar(g.o, files, order); print('OK:', g.o)
     elif g.cmd == 'inject':
         files, order = read_jar(g.jar); put_sfx(files, order, open(g.cls, 'rb').read()); write_jar(g.o, files, order); print('OK:', g.o)
     elif g.cmd == 'patch':
