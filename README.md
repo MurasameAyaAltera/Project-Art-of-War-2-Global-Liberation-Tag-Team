@@ -2,6 +2,11 @@
 <img width="2704" height="2709" alt="mod menu" src="https://github.com/user-attachments/assets/64ac5518-c137-4402-9d6a-50bc9ee19730" />
 
 ## Fitur Tag Team Mod:
+- Multiple Custom Campaign
+  - Bisa menambahkan sampai 8 cerita dan tiap cerita maksimal 20 misi. Bisa dibuat pakai Map Editor.
+  - Save data tiap cerita tersimpan sendiri-sendiri.
+- Record
+  - Menyimpan statistik permainan. Total musuh yang dikalahkan, total bangunan yang dihancurkan, dan total waktu bermain.
 - Confederation & Resistance (Ungu) vs. Confederation & Resistance (Hijau).
   - Pemain jadi Tim Ungu. Pemain bisa memakai Confederation & Resistance (Ungu).
   - Musuh jadi Tim Hijau. AI Musuh bisa memakai Confederation & Resistance (Ungu).
