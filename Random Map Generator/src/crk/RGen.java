@@ -233,6 +233,9 @@ static final byte[] FP1 = {2,2,2,2,1,2,1,3,2,2,2,3,2,3,1,3,1,3,2,3,2,2,2,2,2,2,2
         return null;
     }
 
+    /** Number of enemy buildings the player asked for (RPost sets it before make); 0 = AUTO: random size as before. */
+    public static int wantBuildings = 0;
+
     static final int[] TPL_G1 = {1, 2};
     static final int[] TPL_G2 = {3, 4, 5, 6, 7};
     static final int[] TPL_G3 = {8, 9, 10, 11, 14, 15};
@@ -242,8 +245,18 @@ static final byte[] FP1 = {2,2,2,2,1,2,1,3,2,2,2,3,2,3,1,3,1,3,2,3,2,2,2,2,2,2,2
         int[] sizes = {40, 50, 60, 70, 80, 90, 100};
         int cap = attempt >= 16 ? 50 : attempt >= 10 ? 70 : 100;
         int idxMax = (cap - 40) / 10;
-        w = 40 + 10 * rnd(idxMax + 1);
-        h = 40 + 10 * rnd(idxMax + 1);
+        if (wantBuildings > 0) {
+            // the size follows the number of enemy buildings: 8 or fewer -> 40 x 40, 50 -> 100 x 100 (about 200 cells per building),
+            // so a small base is not lost in a huge map and a big one is not squeezed; the shape (wide / tall) is still drawn
+            double area0 = 200.0 * Math.max(8, Math.min(50, wantBuildings));
+            double[] shape = {0.75, 0.87, 1.0, 1.15, 1.33};
+            double w0 = Math.sqrt(area0 * shape[rnd(shape.length)]), h0 = area0 / w0;
+            w = Math.max(40, Math.min(cap, (int) (w0 / 10 + 0.5) * 10));
+            h = Math.max(40, Math.min(cap, (int) (h0 / 10 + 0.5) * 10));
+        } else {
+            w = 40 + 10 * rnd(idxMax + 1);
+            h = 40 + 10 * rnd(idxMax + 1);
+        }
         int area = w * h;
         int maxG = area < 2400 ? 1 : area < 4500 ? 2 : 3;
         // --- template
